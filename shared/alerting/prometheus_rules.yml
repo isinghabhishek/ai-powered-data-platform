@@ -1,0 +1,17 @@
+groups:
+  - name: ai_data_platform_alerts
+    rules:
+      - alert: HighDLQErrorRate
+        expr: |
+          rate(dlq_messages_total[5m])
+          /
+          (rate(processing_documents_total[5m]) + 0.001)
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High DLQ error rate detected"
+          description: >
+            The ratio of DLQ messages to processed documents has exceeded 5%
+            over the last 5 minutes. Check pipeline logs for failures.
